@@ -1,0 +1,22 @@
+﻿# Watchlist Tracker — список аниме
+
+Фарафонтова Арзу Шакировна Б9124-09.03.03пикд(3)
+
+## Описание
+
+Приложение для ведения списка аниме. Позволяет отслеживать, что запланировано к просмотру, что сейчас смотрится и что уже завершено.
+
+## Функционал
+
+- просмотр списка аниме
+- поиск по названию
+- фильтрация по статусам (All / Planned / Watching / Done)
+- переключение статусов (Planned → Watching → Done)
+- отображение пустого результата при поиске
+- отображение статистики (количество элементов по статусам)
+
+## Скриншоты
+<img width="380" height="807" alt="image" src="https://github.com/user-attachments/assets/540a49da-7a7b-4ec4-8b93-4729e2f1e028" />
+<img width="371" height="804" alt="image" src="https://github.com/user-attachments/assets/bff62929-594f-4e30-8a9b-6f03e9e8e1b1" />
+<img width="372" height="804" alt="image" src="https://github.com/user-attachments/assets/f81db89c-f9c5-4c3a-b9c3-05854e575267" />
+<img width="359" height="809" alt="image" src="https://github.com/user-attachments/assets/5f658883-6d64-48e6-b1a8-900e761c7438" />
