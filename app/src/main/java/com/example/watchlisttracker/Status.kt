@@ -1,7 +1,7 @@
 package com.example.watchlisttracker
 
-enum class Status {
-    PLANNED,
-    WATCHING,
-    DONE
+enum class Status(val title: String) {
+    PLANNED("Planned"),
+    WATCHING("Watching"),
+    DONE("Done")
 }

@@ -7,59 +7,49 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 class WatchViewModel : ViewModel() {
-    private val _uiState = MutableStateFlow(WatchlistUiState(items = loadInitialItems()))
+
+    private val initialItems = listOf(
+        WatchlistItem(1, "Стальной алхимик", "2009, Bones, приключения, 64 эп.", Status.DONE),
+        WatchlistItem(2, "Атака титанов", "2013, WIT/MAPPA, тёмное фэнтези, 87 эп.", Status.WATCHING),
+        WatchlistItem(3, "Клинок, рассекающий демонов", "2019, ufotable, экшен, 55+ эп.", Status.PLANNED),
+        WatchlistItem(4, "Тетрадь смерти", "2006, Madhouse, триллер, 37 эп.", Status.DONE),
+        WatchlistItem(5, "Ванпанчмен", "2015, Madhouse, комедия/экшен, 24 эп.", Status.PLANNED),
+        WatchlistItem(6, "Ходячий замок", "2004, Studio Ghibli, полнометражный фильм", Status.WATCHING),
+        WatchlistItem(7, "Магическая битва", "2020, MAPPA, сверхъестественное, 47 эп.", Status.WATCHING),
+        WatchlistItem(8, "Евангелион", "1995, Gainax, меха/драма, 26 эп.", Status.PLANNED),
+        WatchlistItem(9, "Наруто", "2002, Pierrot, сёнэн, 220 эп.", Status.DONE),
+        WatchlistItem(10, "Берсерк", "1997, OLM, тёмное фэнтези, 25 эп.", Status.PLANNED),
+        WatchlistItem(11, "Твоё имя", "2016, CoMix Wave Films, полнометражный фильм", Status.DONE),
+        WatchlistItem(12, "Форма голоса", "2016, Kyoto Animation, драма, полнометражный фильм", Status.PLANNED)
+    )
+
+    private val _uiState = MutableStateFlow(
+        createUiState(
+            items = initialItems,
+            query = "",
+            filter = null
+        )
+    )
 
     val uiState: StateFlow<WatchlistUiState> = _uiState.asStateFlow()
 
-    private fun loadInitialItems(): List<WatchlistItem> {
-        return listOf(
-            WatchlistItem(
-                id = 1,
-                title = "Стальной алхимик",
-                description = "2009, студия Bones, 64 эп.",
-                status = Status.DONE
-            ),
-            WatchlistItem(
-                id = 2,
-                title = "Атака титанов",
-                description = "2013, студия WIT, 87 эп.",
-                status = Status.WATCHING
-            ),
-            WatchlistItem(
-                id = 3,
-                title = "Клинок, рассекающий демонов",
-                description = "2019, студия ufotable, 55 эп.",
-                status = Status.PLANNED
-            ),
-            WatchlistItem(
-                id = 4,
-                title = "Тетрадь смерти",
-                description = "2006, студия Madhouse, 37 эп.",
-                status = Status.DONE
-            ),
-            WatchlistItem(
-                id = 5,
-                title = "Ванпанчмен",
-                description = "2015, студия Madhouse, 12 эп.",
-                status = Status.PLANNED
-            ),
-            WatchlistItem(
-                id = 6,
-                title = "Ходячий замок",
-                description = "2004, реж. Хаяо Миядзаки",
-                status = Status.WATCHING)
-        )
-    }
-
     fun updateQuery(newQuery: String) {
         _uiState.update { currentState ->
-            currentState.copy(query = newQuery)
+            createUiState(
+                items = currentState.items,
+                query = newQuery,
+                filter = currentState.filter
+            )
         }
     }
 
     fun setFilter(status: Status?) {
         _uiState.update { currentState ->
-            currentState.copy(filter = status)
+            createUiState(
+                items = currentState.items,
+                query = currentState.query,
+                filter = status
+            )
         }
     }
 
@@ -67,18 +57,50 @@ class WatchViewModel : ViewModel() {
         _uiState.update { currentState ->
             val updatedItems = currentState.items.map { item ->
                 if (item.id == itemId) {
-                    val nextStatus = when (item.status) {
-                        Status.PLANNED -> Status.WATCHING
-                        Status.WATCHING -> Status.DONE
-                        Status.DONE -> Status.PLANNED
-                    }
-                    item.copy(status = nextStatus)
+                    item.copy(status = getNextStatus(item.status))
                 } else {
                     item
                 }
             }
-            currentState.copy(items = updatedItems)
+
+            createUiState(
+                items = updatedItems,
+                query = currentState.query,
+                filter = currentState.filter
+            )
         }
     }
 
+    private fun getNextStatus(status: Status): Status {
+        return when (status) {
+            Status.PLANNED -> Status.WATCHING
+            Status.WATCHING -> Status.DONE
+            Status.DONE -> Status.PLANNED
+        }
+    }
+
+    private fun createUiState(
+        items: List<WatchlistItem>,
+        query: String,
+        filter: Status?
+    ): WatchlistUiState {
+        val filteredItems = items
+            .filter { item ->
+                query.isBlank() || item.title.contains(query, ignoreCase = true)
+            }
+            .filter { item ->
+                filter == null || item.status == filter
+            }
+
+        return WatchlistUiState(
+            items = items,
+            filteredItems = filteredItems,
+            query = query,
+            filter = filter,
+            totalCount = items.size,
+            plannedCount = items.count { it.status == Status.PLANNED },
+            watchingCount = items.count { it.status == Status.WATCHING },
+            doneCount = items.count { it.status == Status.DONE }
+        )
+    }
 }
